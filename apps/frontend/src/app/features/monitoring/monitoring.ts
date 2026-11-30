@@ -70,6 +70,12 @@ export class Monitoring {
     };
   });
 
+  protected readonly maxHistoricalErrorCount = computed(() => {
+    const errors = this.monitoring()?.historical.errorDistribution ?? [];
+
+    return errors.reduce((maximum, error) => Math.max(maximum, error.count), 0);
+  });
+
   constructor() {
     merge(of(void 0), timer(30_000, 30_000), this.manualRefresh$)
       .pipe(

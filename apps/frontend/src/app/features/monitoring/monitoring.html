@@ -363,13 +363,227 @@
             }
         </div>
         } @else {
-        <div class="state-card unavailable-state">
+        <!-- <div class="state-card unavailable-state">
             <h3>Historical metrics unavailable</h3>
             <p>
                 Unable to retrieve persistent inference metrics.
                 Live monitoring remains available.
             </p>
+        </div> -->
+
+        <div class="historical-content">
+            @if (data.historical.available) {
+            @if (data.historical.summary; as summary) {
+            <div class="metrics-grid historical-metrics">
+                <article class="metric-card">
+                    <span class="metric-label">TOTAL ATTEMPTS</span>
+                    <strong class="metric-value">{{ summary.totalAttempts | number }}</strong>
+                    <span class="metric-description">Across selected period</span>
+                </article>
+
+                <article class="metric-card">
+                    <span class="metric-label">SUCCESS RATE</span>
+                    <strong class="metric-value">{{ formatPercentage(summary.successRate) }}</strong>
+                    <span class="metric-description">
+                        {{ summary.successfulInferences | number }} successful
+                    </span>
+                </article>
+
+                <article class="metric-card">
+                    <span class="metric-label">AVERAGE PROCESSING</span>
+                    <strong class="metric-value">
+                        {{ formatLatency(summary.averageProcessingTimeMs) }}
+                    </strong>
+                    <span class="metric-description">Model execution time</span>
+                </article>
+
+                <article class="metric-card">
+                    <span class="metric-label">P95 REQUEST DURATION</span>
+                    <strong class="metric-value">
+                        {{ formatLatency(summary.p95RequestDurationMs) }}
+                    </strong>
+                    <span class="metric-description">95th percentile</span>
+                </article>
+            </div>
+            }
+
+            <div class="performance-card">
+                <div class="section-heading">
+                    <div>
+                        <h3>Inference activity</h3>
+                        <p>Successful and failed inference attempts over time.</p>
+                    </div>
+                </div>
+
+                @if (data.historical.trends.length > 0) {
+                <div class="historical-trends">
+                    @for (trend of data.historical.trends; track trend.timestamp) {
+                    <div class="trend-item">
+                        <div class="trend-details">
+                            <span>
+                                {{ trend.timestamp | date:(selectedRange() === '24h' ? 'shortTime' : 'dd MMM') }}
+                            </span>
+                            <strong>{{ trend.total | number }} attempts</strong>
+                        </div>
+
+                        <div class="trend-bar" role="img"
+                            [attr.aria-label]="trend.successful + ' successful, ' + trend.failed + ' failed'">
+                            <div class="trend-success"
+                                [style.width.%]="trend.total > 0 ? trend.successful / trend.total * 100 : 0">
+                            </div>
+                            <div class="trend-failure"
+                                [style.width.%]="trend.total > 0 ? trend.failed / trend.total * 100 : 0">
+                            </div>
+                        </div>
+
+                        <span class="trend-latency">
+                            {{ formatLatency(trend.averageRequestDurationMs) }}
+                        </span>
+                    </div>
+                    }
+                </div>
+                } @else {
+                <p class="metrics-note">No historical inference activity in this period.</p>
+                }
+            </div>
+
+            <!-- Model performance -->
+            <div class="performance-card historical-detail-card">
+                <div class="section-heading">
+                    <div>
+                        <h3>Model performance</h3>
+                        <p>Compare inference reliability and request duration across models.</p>
+                    </div>
+                </div>
+
+                @if (data.historical.modelPerformance.length > 0) {
+                <div class="table-scroll">
+                    <table class="historical-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Model</th>
+                                <th scope="col">Attempts</th>
+                                <th scope="col">Successful</th>
+                                <th scope="col">Failed</th>
+                                <th scope="col">Success rate</th>
+                                <th scope="col">Avg. duration</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (model of data.historical.modelPerformance; track model.modelName) {
+                            <tr>
+                                <td class="table-primary">{{ model.modelName }}</td>
+                                <td>{{ model.totalAttempts | number }}</td>
+                                <td>{{ model.successfulInferences | number }}</td>
+                                <td>{{ model.failedInferences | number }}</td>
+                                <td>
+                                    <span class="table-rate" [class.table-rate-low]="model.successRate < 90">
+                                        {{ formatPercentage(model.successRate) }}
+                                    </span>
+                                </td>
+                                <td>{{ formatLatency(model.averageRequestDurationMs) }}</td>
+                            </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                } @else {
+                <p class="metrics-note">No model performance data available for this period.</p>
+                }
+            </div>
+
+            <!-- Error distribution -->
+            <div class="performance-card historical-detail-card">
+                <div class="section-heading">
+                    <div>
+                        <h3>Error distribution</h3>
+                        <p>Breakdown of recorded inference failures by error type.</p>
+                    </div>
+                </div>
+
+                @if (data.historical.errorDistribution.length > 0) {
+                <div class="error-distribution-list">
+                    @for (item of data.historical.errorDistribution; track item.errorCode) {
+                    <div class="error-distribution-item">
+                        <div class="error-distribution-details">
+                            <span class="error-code">{{ item.errorCode }}</span>
+                            <strong>{{ item.count | number }}</strong>
+                        </div>
+
+                        <div class="error-bar-track" role="img"
+                            [attr.aria-label]="item.errorCode + ': ' + item.count + ' occurrences'">
+                            <div class="error-bar-fill" [style.width.%]="maxHistoricalErrorCount() > 0
+                                                ? item.count / maxHistoricalErrorCount() * 100
+                                                : 0">
+                            </div>
+                        </div>
+                    </div>
+                    }
+                </div>
+                } @else {
+                <p class="metrics-note">No inference errors recorded during this period.</p>
+                }
+            </div>
+
+            <!-- Recent inference activity -->
+            <div class="performance-card historical-detail-card">
+                <div class="section-heading">
+                    <div>
+                        <h3>Recent inference activity</h3>
+                        <p>Latest recorded inference attempts.</p>
+                    </div>
+                </div>
+
+                @if (data.historical.recentActivity.length > 0) {
+                <div class="table-scroll">
+                    <table class="historical-table activity-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Status</th>
+                                <th scope="col">Model</th>
+                                <th scope="col">Processing</th>
+                                <th scope="col">Request duration</th>
+                                <th scope="col">HTTP status</th>
+                                <th scope="col">Error</th>
+                                <th scope="col">Timestamp</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (activity of data.historical.recentActivity; track activity.id) {
+                            <tr>
+                                <td>
+                                    <span class="status-pill"
+                                        [class.status-pill-healthy]="activity.status === 'SUCCESS'"
+                                        [class.status-pill-error]="activity.status === 'FAILED'">
+                                        {{ activity.status === 'SUCCESS' ? 'Success' : 'Failed' }}
+                                    </span>
+                                </td>
+                                <td class="table-primary">{{ activity.modelName ?? '—' }}</td>
+                                <td>{{ formatLatency(activity.processingTimeMs) }}</td>
+                                <td>{{ formatLatency(activity.requestDurationMs) }}</td>
+                                <td>{{ activity.httpStatus ?? '—' }}</td>
+                                <td class="activity-error">{{ activity.errorCode ?? '—' }}</td>
+                                <td>{{ activity.createdAt | date:'medium' }}</td>
+                            </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                } @else {
+                <p class="metrics-note">No recent inference activity available.</p>
+                }
+            </div>
+            } @else {
+            <div class="state-card unavailable-state">
+                <h3>Historical metrics unavailable</h3>
+                <p>
+                    Unable to retrieve persistent inference metrics.
+                    Live monitoring remains available.
+                </p>
+            </div>
+            }
         </div>
+
         }
     </section>
 
