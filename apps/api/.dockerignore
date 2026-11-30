@@ -25,3 +25,6 @@ test
 .vscode
 .idea
 .DS_Store
+
+# Prisma Client is generated inside the Docker build
+/src/generated/prisma

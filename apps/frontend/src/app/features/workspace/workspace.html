@@ -78,7 +78,7 @@
             <cv-detection-filters [minimumConfidence]="minimumConfidence()" [availableClasses]="availableClasses()"
                 [classVisibility]="classVisibility()" [totalDetections]="allDetections().length"
                 [visibleDetections]="detections().length" (confidenceChange)="minimumConfidence.set($event)"
-                (classToggle)="toggleClass($event.className, $event.visible)" (reset)="resetFilters()" />
+                (classToggle)="toggleClass($event.className, $event.visible)" (resetFilters)="resetFilters()" />
             }
 
             <cv-detection-results [result]="result()" [isProcessing]="isProcessing()" [detections]="detections()"

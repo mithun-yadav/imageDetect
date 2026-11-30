@@ -18,7 +18,7 @@ export class DetectionFilters {
     className: string;
     visible: boolean;
   }>();
-  readonly reset = output<void>();
+  readonly resetFilters = output<void>();
 
   isClassVisible(className: string): boolean {
     return this.classVisibility()[className] !== false;

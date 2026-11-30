@@ -135,7 +135,7 @@ describe('Analytics', () => {
   });
 
   it('should show an error message when the API request fails', () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     analyticsService.getOverview.mockReturnValue(throwError(() => new Error('API unavailable')));
 
@@ -152,7 +152,7 @@ describe('Analytics', () => {
   });
 
   it('should retry loading analytics when Try again is clicked', () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     // Ignore the initial request made by beforeEach.
     analyticsService.getOverview.mockClear();

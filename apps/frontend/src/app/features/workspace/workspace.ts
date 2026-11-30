@@ -1,5 +1,4 @@
 import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DetectionService } from '../../core/services/detection.service';
 import { DetectionResponse } from '../../shared/models/detection.model';
@@ -257,15 +256,14 @@ export class Workspace implements OnDestroy {
     const imageHeight = response.image_height;
 
     const labelHeight = 22;
-    const fontSize = 12;
     const horizontalPadding = 7;
 
-    const occupiedLabels: Array<{
+    const occupiedLabels: {
       x: number;
       y: number;
       width: number;
       height: number;
-    }> = [];
+    }[] = [];
 
     const detections = this.detections().map((detection, id) => ({ detection, id }));
 
@@ -285,7 +283,6 @@ export class Workspace implements OnDestroy {
       const labelWidth = Math.min(imageWidth, Math.ceil(text.length * 7.2 + horizontalPadding * 2));
 
       const boxWidth = boxRight - boxX;
-      const boxHeight = boxBottom - boxY;
 
       const preferredX = Math.max(0, Math.min(boxX, imageWidth - labelWidth));
 

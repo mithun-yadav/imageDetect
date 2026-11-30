@@ -183,7 +183,7 @@ describe('Monitoring', () => {
   });
 
   it('should show an error state when the initial request fails', () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     monitoringService.getOverview.mockReturnValue(throwError(() => new Error('API unavailable')));
 
@@ -198,7 +198,7 @@ describe('Monitoring', () => {
   it('should retry after an initial request failure', () => {
     fixture.destroy();
     monitoringService.getOverview.mockClear();
-    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     monitoringService.getOverview
       .mockReturnValueOnce(throwError(() => new Error('API unavailable')))
@@ -296,7 +296,7 @@ describe('Monitoring', () => {
   });
 
   it('should show an inline error and retain existing data when a refresh fails', () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     monitoringService.getOverview
       .mockReturnValueOnce(of(mockResponse))

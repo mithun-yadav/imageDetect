@@ -608,6 +608,131 @@ h1 {
   animation: spin 700ms linear infinite;
 }
 
+
+
+/* Historical monitoring details */
+
+.historical-content,
+.error-distribution-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.historical-content {
+  gap: 16px;
+}
+
+.error-distribution-list {
+  gap: 18px;
+}
+
+.historical-detail-card {
+  min-width: 0;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.historical-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 11px;
+}
+
+.activity-table {
+  min-width: 960px;
+}
+
+.historical-table th,
+.historical-table td {
+  padding: 13px 15px;
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.historical-table th {
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.historical-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.historical-table tbody tr:hover {
+  background: var(--color-surface-muted);
+}
+
+.table-primary,
+.table-rate {
+  font-weight: 700;
+}
+
+.table-primary {
+  color: var(--color-text);
+}
+
+.table-rate {
+  color: #15803d;
+}
+
+.table-rate-low {
+  color: #c2410c;
+}
+
+.error-distribution-item {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.error-distribution-details {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11px;
+}
+
+.error-code {
+  overflow-wrap: anywhere;
+  color: var(--color-text-secondary);
+  font-weight: 650;
+}
+
+.error-distribution-details strong {
+  font-size: 12px;
+}
+
+.error-bar-track {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--color-surface-muted);
+}
+
+.error-bar-fill {
+  height: 100%;
+  min-width: 2px;
+  border-radius: inherit;
+  background: #dc2626;
+  transition: width 250ms ease;
+}
+
+.activity-error {
+  color: var(--color-text-secondary);
+}
+
+
 @media (max-width: 1000px) {
   .metrics-grid,
   .configuration-grid,
@@ -682,8 +807,7 @@ h1 {
     grid-template-columns: 1fr;
   }
 
-  .section-heading,
-  .historical-heading {
+  .section-heading {
     align-items: flex-start;
   }
 
