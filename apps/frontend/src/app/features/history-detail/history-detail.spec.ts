@@ -101,29 +101,26 @@ describe('HistoryDetail', () => {
   });
 
   it('should load detection details using the route ID', () => {
-    const fixture = createComponent();
-    const component = fixture.componentInstance as any;
+    const component = createComponent().componentInstance;
 
     expect(detectionService.getDetails).toHaveBeenCalledWith(detectionId);
-    expect(component.detail()).toEqual(mockResponse.data);
-    expect(component.loading()).toBe(false);
-    expect(component.error()).toBeNull();
+    expect(component['detail']()).toEqual(mockResponse.data);
+    expect(component['loading']()).toBe(false);
+    expect(component['error']()).toBeNull();
   });
 
   it('should generate the original image URL', () => {
-    const fixture = createComponent();
-    const component = fixture.componentInstance as any;
+    const component = createComponent().componentInstance;
 
     expect(detectionService.getOriginalImageUrl).toHaveBeenCalledWith(detectionId);
 
-    expect(component.imageUrl()).toBe(`/api/v1/detections/${detectionId}/image`);
+    expect(component['imageUrl']()).toBe(`/api/v1/detections/${detectionId}/image`);
   });
 
   it('should display detection metadata', () => {
     const fixture = createComponent();
 
     expect(fixture.nativeElement.textContent).toContain('train-image-3.jpg');
-
     expect(fixture.nativeElement.textContent).toContain('best.pt');
     expect(fixture.nativeElement.textContent).toContain('612');
   });
@@ -136,39 +133,34 @@ describe('HistoryDetail', () => {
   });
 
   it('should calculate bounding-box width correctly', () => {
-    const fixture = createComponent();
-    const component = fixture.componentInstance as any;
+    const component = createComponent().componentInstance;
 
-    expect(component.getBoxWidth(219.08, 318.49)).toBeCloseTo(99.41);
+    expect(component['getBoxWidth'](219.08, 318.49)).toBeCloseTo(99.41);
   });
 
   it('should calculate bounding-box height correctly', () => {
-    const fixture = createComponent();
-    const component = fixture.componentInstance as any;
+    const component = createComponent().componentInstance;
 
-    expect(component.getBoxHeight(109.42, 353.31)).toBeCloseTo(243.89);
+    expect(component['getBoxHeight'](109.42, 353.31)).toBeCloseTo(243.89);
   });
 
   it('should prevent negative bounding-box dimensions', () => {
-    const fixture = createComponent();
-    const component = fixture.componentInstance as any;
+    const component = createComponent().componentInstance;
 
-    expect(component.getBoxWidth(200, 100)).toBe(0);
-    expect(component.getBoxHeight(200, 100)).toBe(0);
+    expect(component['getBoxWidth'](200, 100)).toBe(0);
+    expect(component['getBoxHeight'](200, 100)).toBe(0);
   });
 
   it('should format confidence as a percentage', () => {
-    const fixture = createComponent();
-    const component = fixture.componentInstance as any;
+    const component = createComponent().componentInstance;
 
-    expect(component.formatConfidence(0.820917)).toBe('82.09%');
+    expect(component['formatConfidence'](0.820917)).toBe('82.09%');
   });
 
   it('should navigate back to history', () => {
-    const fixture = createComponent();
-    const component = fixture.componentInstance as any;
+    const component = createComponent().componentInstance;
 
-    component.goBack();
+    component['goBack']();
 
     expect(router.navigate).toHaveBeenCalledWith(['/history']);
   });
@@ -176,14 +168,13 @@ describe('HistoryDetail', () => {
   it('should handle detection API errors', () => {
     detectionService.getDetails.mockReturnValue(throwError(() => new Error('Not found')));
 
-    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
-    const fixture = createComponent();
-    const component = fixture.componentInstance as any;
+    const component = createComponent().componentInstance;
 
-    expect(component.loading()).toBe(false);
-    expect(component.detail()).toBeNull();
-    expect(component.error()).toContain('Unable to load detection details');
+    expect(component['loading']()).toBe(false);
+    expect(component['detail']()).toBeNull();
+    expect(component['error']()).toContain('Unable to load detection details');
 
     expect(consoleError).toHaveBeenCalled();
   });
@@ -208,11 +199,11 @@ describe('HistoryDetail', () => {
     routeParams.next(convertToParamMap({ id: nextId }));
     fixture.detectChanges();
 
-    const component = fixture.componentInstance as any;
+    const component = fixture.componentInstance;
 
     expect(detectionService.getDetails).toHaveBeenLastCalledWith(nextId);
-    expect(component.detail().filename).toBe('train-image-9.jpg');
-    expect(component.imageUrl()).toBe(`/api/v1/detections/${nextId}/image`);
+    expect(component['detail']()?.filename).toBe('train-image-9.jpg');
+    expect(component['imageUrl']()).toBe(`/api/v1/detections/${nextId}/image`);
   });
 
   it('should display fallback when the original image fails to load', () => {
@@ -226,7 +217,6 @@ describe('HistoryDetail', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('.image-error')).toBeTruthy();
-
     expect(fixture.nativeElement.textContent).toContain('Original image unavailable');
   });
 });
